@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aishwaryas FunToy Store 🛒</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin:0;
+    background: linear-gradient(135deg, #f9d6e5, #ffecd2);
+  }
+
+  header {
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center;
+    padding:15px 25px; 
+    background: #ff6f61; 
+    color:white;
+  }
+
+  header h1 { 
+    margin:0; 
+    font-size:22px; 
+  }
+
+  .cart { 
+    position:relative; 
+    cursor:pointer; 
+    font-weight:bold; 
+  }
+
+  .cart-count {
+    position:absolute; 
+    top:-8px; 
+    right:-12px; 
+    background:#ffd700; 
+    color:#000;
+    border-radius:50%; 
+    padding:2px 6px; 
+    font-size:12px; 
+    font-weight:bold;
+  }
+
+  main { 
+    padding:20px; 
+    max-width:1200px; 
+    margin:0 auto; 
+  }
+
+  .grid { 
+    display:grid; 
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); 
+    gap:20px; 
+  }
+
+  .card {
+    background:white; border-radius:15px; padding:12px; text-align:center;
+    box-shadow:0 6px 15px rgba(0,0,0,0.15); transition:0.3s;
+  }
+  .card:hover { transform:translateY(-5px); box-shadow:0 10px 20px rgba(0,0,0,0.2); }
+  .card img { width:180px; height:180px; object-fit:cover; border-radius:12px; }
+  .card h3 { color:#ff6f61; margin:8px 0 4px; }
+  .card p { font-size:14px; color:#555; min-height:40px; }
+  .price { font-weight:bold; color:#00c2ff; margin-bottom:10px; }
+  .add-btn {
+    background:#ff6f61; color:white; border:none; padding:8px 12px;
+    border-radius:10px; font-weight:bold; cursor:pointer;
+  }
+  .add-btn:hover { background:#ff3b2e; }
+  .popup {
+    position:fixed; top:20px; right:20px; background:#ffd700; color:#000;
+    padding:12px 18px; border-radius:12px; font-weight:bold;
+    opacity:0; transform:translateY(-20px); transition:0.4s; z-index:9999;
+  }
+  .popup.show { opacity:1; transform:translateY(0); }
+
+  @media(max-width:480px){
+    .card img{ 
+      width:140px; 
+      height:140px; 
+    }
+    header h1{ 
+      font-size:18px; 
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Aishwaryas FunToy Store</h1>
+  <div class="cart" onclick="location.href='cart.html'">🛒 Cart <span class="cart-count" id="cartCount">0</span></div>
+</header>
+
+<main>
+  <div class="grid" id="productGrid"></div>
+</main>
+
+<div id="popup" class="popup"></div>
+
+<script>
+  const products = [
+    {name:"Teddy Bear", price:15, desc:"Soft cuddly plush teddy.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_tcrkUQaZBDp3EJSJROnvRb4Bbwj2HL0FXg&s"},
+    {name:"Toy Car", price:10, desc:"Fast mini race car.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXV9qOXNDvlTu5arz3aVAIH3mW1Yj9qniBoA&s"},
+    {name:"Building Blocks", price:20, desc:"Colorful blocks set.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQG5j_UVBZp38x7MEByyPbviNKQY2nFRGvQXQ&s"},
+    {name:"Dinosaur Figure", price:8, desc:"Roaring fun toy.", img:"https://cdn.pixabay.com/photo/2014/10/02/13/26/dinosaur-470161_1280.jpg"},
+    {name:"Doll House", price:30, desc:"Mini house for dolls.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0gR6Zwsy6lyfymecS3FBCX3Zix7lZXnD3PA&s"},
+    {name:"Toy Train", price:18, desc:"Cute train with lights.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRArUzjw3nzmI36kXWHmhbH1KdaihEt0NHeVA&s"},
+    {name:"Robot Toy", price:25, desc:"Fun interactive robot.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCT2Ocnis1M-7Wbp3_05Iz4RR8CKJC0zkp0w&s"},
+    {name:"Laser Gun Toy", price:12, desc:"Kids laser tag gun.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSO878AGsB_TJTYM7oZ5wwJNLY65NAzDd8QgQ&s"},
+    {name:"Puzzle Cube", price:10, desc:"Classic Rubik's cube puzzle.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzu3-iOa6cdfRMQIsonHkSrPgxCskxvXVnuw&s"},
+    {name:"Drone Toy", price:50, desc:"Mini flying drone.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0VJrYwSq5cf5yqA-rZL2UAPtOjxLG9pwcLQ&s"},
+    {name:"Light Saber Toy", price:18, desc:"Glow sword for epic battles.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYud3NsmNpwVwqwxI2msI1yedGMqJgjE4S_Q&s"},
+    {name:"Coding Blocks", price:25, desc:"Learn programming logic.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJERfyNYhrmnqaz8M5YzQAeG_gtNOz8sOFmQ&s"},
+    {name:"Robot Dog", price:85, desc:"Interactive pet robot dog.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNBzT3UCVfR1AWfSUx3fOwQUT0628VJZUDhA&s"},
+    {name:"Game Console Mini", price:70, desc:"Play classic 8-bit games.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQu4c2lnc2qfOvuAj4dNvE27rAKY1lm0O_QWQ&s"},
+    {name:"VR Glasses", price:60, desc:"Kid-friendly VR headset.", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvA6pyToGTMw2bmUvgHpQTYVNyk4LBFr6TLQ&s"}
+  ];
+
+  const grid = document.getElementById('productGrid');
+
+  function renderProducts(){
+    grid.innerHTML = '';
+    products.forEach((p,i)=>{
+      const card = document.createElement('div'); card.className='card';
+      card.innerHTML = `
+        <img src="${p.img}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/180?text=No+Image'">
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <div class="price">$${p.price}</div>
+        <button class="add-btn" onclick="addToCart(${i})">Add to Cart</button>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function showPopup(msg){
+    const p = document.getElementById('popup');
+    p.textContent = msg;
+    p.classList.add('show');
+    setTimeout(()=>p.classList.remove('show'),4000);
+  }
+
+  function updateCartCount(){
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    document.getElementById('cartCount').textContent = cart.length;
+  }
+
+  function addToCart(idx){
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const product = Object.assign({}, products[idx]); product.qty=1;
+    cart.push(product);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartCount();
+    showPopup(products[idx].name + " added!");
+  }
+
+  renderProducts();
+  updateCartCount();
+</script>
+
+</body>
+</html>
+
